@@ -160,11 +160,11 @@ bool renderWeaponSkill(int index, int weaponId, int skillCount, const char *labe
 bool renderWeaponSet(int index)
 {
 	ImGui::PushID(index);
-	bool treeOpened = ImGui::TreeNode(string("Skills ").append(std::to_string(index)).c_str());
+	bool treeOpened = ImGui::TreeNode(string("技能 ").append(std::to_string(index)).c_str());
 	ImGui::SameLine(100.0f);
 
 	bool changed = false;
-	if (changed |= ImGui::SmallButton("Remove"))
+	if (changed |= ImGui::SmallButton("移除"))
 		weaponSetsSkills.erase(weaponSetsSkills.begin() + index);
 
 	if (treeOpened)
@@ -190,12 +190,12 @@ bool renderWeaponSet(int index)
 bool weaponSetsEnabled;
 void renderWeaponSetsUI()
 {
-	if (ImGui::CollapsingHeader("Weapon sets"))
+	if (ImGui::CollapsingHeader("武器套装"))
 	{
-		if (ImGui::InputScalar<size_t>("Timeout", &weaponSetsTimeout, 0, INT_MAX, 100, 200.0f))
+		if (ImGui::InputScalar<size_t>("切换延时", &weaponSetsTimeout, 0, INT_MAX, 100, 200.0f))
 			config.setUInt("weaponSets", "timeout", weaponSetsTimeout);
 
-		if (ImGui::Checkbox("Enabled", &weaponSetsEnabled))
+		if (ImGui::Checkbox("启用", &weaponSetsEnabled))
 		{
 			config.setBool("weaponSets", "enabled", weaponSetsEnabled);
 			Hooks::SwitchHook("WeaponSets", pWeaponSetsP, weaponSetsEnabled);
@@ -204,7 +204,7 @@ void renderWeaponSetsUI()
 
 		bool changed = false;
 		ImGui::SameLine();
-		if (ImGui::Button("Add skill set") && ((changed = true)))
+		if (ImGui::Button("添加技能套装") && ((changed = true)))
 		{
 			weaponSetsSkills.emplace_back();
 			std::copy(GetBasePtr<int>(0xA7808), GetBasePtr<int>(0xA7808 + 12 * 6 * sizeof(int)), weaponSetsSkills.back().data());
@@ -214,12 +214,12 @@ void renderWeaponSetsUI()
 			changed |= renderWeaponSet(i);
 
 		ImGui::Separator();
-		if (ImGui::TreeNode("Weapons"))
+		if (ImGui::TreeNode("武器"))
 		{
-			ImGui::TextUnformatted("Primary");
-			ImGui::TextUnformatted("Secondary", 150.0f);
+			ImGui::TextUnformatted("主武器");
+			ImGui::TextUnformatted("副武器", 150.0f);
 			ImGui::SameLine(270.0f);
-			if (ImGui::Button("Add") && ((changed = true)))
+			if (ImGui::Button("添加") && ((changed = true)))
 			{
 				weaponSetsWeapons.emplace_back();
 				weaponSetsWeapons.back().fill(-1);
@@ -230,20 +230,20 @@ void renderWeaponSetsUI()
 				ImGui::PushID(i);
 				changed |= ImGui::InputScalar<UINT32>("##wP", &weaponSetsWeapons[i][0], 0, UINT32_MAX, 0, 75.0f, ImGuiInputTextFlags_CharsHexadecimal);
 				ImGui::SameLine();
-				if (ImGui::SmallButton("Set##sP") && Hooks::pItem && ((changed = true)))
+				if (ImGui::SmallButton("设置##sP") && Hooks::pItem && ((changed = true)))
 					weaponSetsWeapons[i][0] = (*(UINT32**)(Hooks::pItem + 0x04))[0x40 / 4];
 				ImGui::SameLine();
 
 				changed |= ImGui::InputScalar<UINT32>("##wS", &weaponSetsWeapons[i][1], 0, UINT32_MAX, 0, 75.0f, ImGuiInputTextFlags_CharsHexadecimal);
 				ImGui::SameLine();
-				if (ImGui::SmallButton("Set##sS") && Hooks::pItem && ((changed = true)))
+				if (ImGui::SmallButton("设置##sS") && Hooks::pItem && ((changed = true)))
 					weaponSetsWeapons[i][1] = (*(UINT32**)(Hooks::pItem + 0x04))[0x40 / 4];
 				ImGui::SameLine();
 
-				if (ImGui::Button("Remove") && ((changed = true)))
+				if (ImGui::Button("移除") && ((changed = true)))
 					weaponSetsWeapons.erase(weaponSetsWeapons.begin() + i);
 				ImGui::SameLine();
-				ImGui::Text("Weapon %u", i);
+				ImGui::Text("武器 %u", i);
 				ImGui::PopID();
 			}
 			ImGui::TreePop();

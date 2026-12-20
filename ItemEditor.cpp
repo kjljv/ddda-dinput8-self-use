@@ -20,46 +20,46 @@ enum ItemStarType : UINT16
 
 const std::vector<std::pair<int, LPCSTR>> ListItemStarType =
 {
-	{ Star0, "0 stars" },{ Star1, "1 stars" },{ Star2, "2 stars" },{ Star3, "3 stars" },
-	{ Star4, "Dragon forged" },{ Star5, "Silver rarified" },{ Star6, "Gold rarified" }
+	{ Star0, "0星" },{ Star1, "1星" },{ Star2, "2星" },{ Star3, "3星" },
+	{ Star4, "龙锻" },{ Star5, "银精炼" },{ Star6, "金精炼" }
 };
 
 void renderItemEditorUI()
 {
 	using namespace Hooks;
-	if (ImGui::CollapsingHeader("Item Editor") && pItem)
+	if (ImGui::CollapsingHeader("物品编辑") && pItem)
 	{
 		static ImGuiTextFilter itemFilter;
-		itemFilter.Draw("Filter");
-		ImGui::ListBoxFilter<UINT16>("Item", pItem + 0x10, ListItemId, itemFilter, pItemChanged);
+		itemFilter.Draw("筛选");
+		ImGui::ListBoxFilter<UINT16>("物品", pItem + 0x10, ListItemId, itemFilter, pItemChanged);
 		pItemChanged = false;
 
 		ImGui::Separator();
-		ImGui::InputScalar<UINT16>("Quantity", pItem + 0x12, 1, UINT16_MAX, 1);
-		ImGui::InputFloatEx("Weight", *(float**)(pItem + 0x04) + 0x44 / 4, 0.1f, 0.0f, 100.0f, -1);
+		ImGui::InputScalar<UINT16>("数量", pItem + 0x12, 1, UINT16_MAX, 1);
+		ImGui::InputFloatEx("重量", *(float**)(pItem + 0x04) + 0x44 / 4, 0.1f, 0.0f, 100.0f, -1);
 		UINT16 itemFlags = *(UINT16*)(pItem + 0x20) & StarMask;
-		if (ImGui::ComboEnum<UINT16>("Quality", &itemFlags, ListItemStarType))
+		if (ImGui::ComboEnum<UINT16>("品质", &itemFlags, ListItemStarType))
 			*(UINT16*)(pItem + 0x20) = *(UINT16*)(pItem + 0x20) & ~StarMask | itemFlags;
 
 		ImGui::Separator();
-		if (ImGui::TreeNode("(for master rings)"))
+		if (ImGui::TreeNode("(主戒指用)"))
 		{
-			ImGui::ComboEnum<UINT8>("Enchant 1", pItem + 0x18, ListItemMaster);
-			ImGui::ComboEnum<UINT8>("Enchant 2", pItem + 0x19, ListItemMaster);
-			ImGui::InputScalar<UINT16>("Power 1", pItem + 0x1A, 0, UINT16_MAX);
-			ImGui::InputScalar<UINT16>("Power 2", pItem + 0x1C, 0, UINT16_MAX);
+			ImGui::ComboEnum<UINT8>("附魔1", pItem + 0x18, ListItemMaster);
+			ImGui::ComboEnum<UINT8>("附魔2", pItem + 0x19, ListItemMaster);
+			ImGui::InputScalar<UINT16>("威力1", pItem + 0x1A, 0, UINT16_MAX);
+			ImGui::InputScalar<UINT16>("威力2", pItem + 0x1C, 0, UINT16_MAX);
 			ImGui::TreePop();
 		}
-		if (ImGui::TreeNode("(for skill rings)"))
+		if (ImGui::TreeNode("(技能戒指用)"))
 		{
-			ImGui::ComboEnum<UINT16>("Enchant 1", pItem + 0x18, ListItemEnchant);
-			ImGui::ComboEnum<UINT16>("Enchant 2", pItem + 0x1A, ListItemEnchant);
+			ImGui::ComboEnum<UINT16>("附魔1", pItem + 0x18, ListItemEnchant);
+			ImGui::ComboEnum<UINT16>("附魔2", pItem + 0x1A, ListItemEnchant);
 			ImGui::TreePop();
 		}
-		if (ImGui::TreeNode("(for bbi armor)"))
+		if (ImGui::TreeNode("(BBI护甲用)"))
 		{
-			ImGui::ComboEnum<UINT16>("Bonus 1", pItem + 0x1C, ListItemBonus);
-			ImGui::ComboEnum<UINT16>("Bonus 2", pItem + 0x1E, ListItemBonus);
+			ImGui::ComboEnum<UINT16>("加成1", pItem + 0x1C, ListItemBonus);
+			ImGui::ComboEnum<UINT16>("加成2", pItem + 0x1E, ListItemBonus);
 			ImGui::TreePop();
 		}
 	}

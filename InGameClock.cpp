@@ -33,7 +33,7 @@ void renderClock(bool getsInput)
 	ImGui::PushStyleColor(ImGuiCol_WindowBg, clockBackground);
 	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(5.0f, 5.0f));
 	ImGui::SetNextWindowPos(clockPosition, ImGuiSetCond_Once);
-	if (ImGui::Begin("InGameClock", nullptr, getsInput ? clockFlags : clockFlags | ImGuiWindowFlags_NoInputs))
+	if (ImGui::Begin("游戏内时钟", nullptr, getsInput ? clockFlags : clockFlags | ImGuiWindowFlags_NoInputs))
 	{
 		ImGui::PushStyleColor(ImGuiCol_Text, clockForeground);
 		if (clockFont)
@@ -70,31 +70,31 @@ void InGameClockDec(BYTE minutes)
 
 void renderClockUI()
 {
-	if (ImGui::CollapsingHeader("Clock"))
+	if (ImGui::CollapsingHeader("时钟"))
 	{
-		if (ImGui::Checkbox("Enabled", &clockEnabled))
+		if (ImGui::Checkbox("启用", &clockEnabled))
 			config.setBool("inGameUI", "clock", clockEnabled);
 
-		if (ImGui::InputScalar<DWORD>("Size", &clockSize, 1, 1024))
+		if (ImGui::InputScalar<DWORD>("字号", &clockSize, 1, 1024))
 			config.setUInt("inGameUI", "clockSize", clockSize);
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("requires game restart");
+			ImGui::SetTooltip("需要重启游戏生效");
 
-		if (ImGui::InputScalar<DWORD>("Timebase", &clockTimebase, 1, 24 * 60))
+		if (ImGui::InputScalar<DWORD>("刷新间隔", &clockTimebase, 1, 24 * 60))
 			config.setUInt("inGameUI", "clockTimebase", clockTimebase);
 
-		if (ImGui::ColorEdit4("Foreground", (float*)&clockForeground))
+		if (ImGui::ColorEdit4("前景色", (float*)&clockForeground))
 			config.setUInt("inGameUI", "clockForeground", ImGui::ColorConvertFloat4ToU32(clockForeground), true);
 
-		if (ImGui::ColorEdit4("Background", (float*)&clockBackground))
+		if (ImGui::ColorEdit4("背景色", (float*)&clockBackground))
 			config.setUInt("inGameUI", "clockBackground", ImGui::ColorConvertFloat4ToU32(clockBackground), true);
 
-		if (ImGui::Button("Save Position"))
+		if (ImGui::Button("保存位置"))
 		{
 			ImGuiWindow *window = nullptr;
 			ImGuiState *state = (ImGuiState*)ImGui::GetInternalState();
 			for (ImGuiWindow *w : state->Windows)
-				if (strcmp(w->Name, "InGameClock") == 0)
+				if (strcmp(w->Name, "游戏内时钟") == 0)
 					window = w;
 			if (window)
 				config.setInts("inGameUI", "clockPosition", { (int)window->Pos.x, (int)window->Pos.y });

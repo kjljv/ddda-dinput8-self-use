@@ -1,6 +1,7 @@
 ﻿#include "stdafx.h"
 #include "d3d9.h"
 #include "Hotkeys.h"
+#include "ChineseText.h"
 #include "ImGui/imgui_impl_dx9.h"
 #include "ImGui/imgui_internal.h"
 
@@ -9,13 +10,80 @@ std::vector<void(*)(bool)> windows;
 std::vector<std::tuple<LPCSTR, float, ImFont**>> fonts;
 void onLostDevice() { ImGui_ImplDX9_InvalidateDeviceObjects(); }
 void onResetDevice() { ImGui_ImplDX9_CreateDeviceObjects(); }
+static ImWchar g_cnGlyphRanges[8192];
+
+static const ImWchar* BuildChineseGlyphRanges()
+{
+	// 收集全部中文界面字符串实际用到的字符，动态生成字库区间（避免烘焙两万汉字导致启动卡顿）
+	std::vector<unsigned int> cps;
+	for (size_t i = 0; i < g_cnUIStringsCount; i++)
+	{
+		const unsigned char* s = (const unsigned char*)g_cnUIStrings[i];
+		while (*s)
+		{
+			unsigned int c = s[0];
+			int len = 1;
+			if ((c & 0xE0) == 0xC0) len = 2;
+			else if ((c & 0xF0) == 0xE0) len = 3;
+			else if ((c & 0xF8) == 0xF0) len = 4;
+			if (len == 1) { s += 1; continue; }
+			unsigned int cp = c & (0xFF >> (len + 1));
+			bool ok = true;
+			for (int k = 1; k < len; k++)
+			{
+				if ((s[k] & 0xC0) != 0x80) { ok = false; break; }
+				cp = (cp << 6) | (s[k] & 0x3F);
+			}
+			if (ok && cp > 0xFF)
+				cps.push_back(cp);
+			s += len;
+		}
+	}
+	std::sort(cps.begin(), cps.end());
+	cps.erase(std::unique(cps.begin(), cps.end()), cps.end());
+	size_t n = 0;
+	g_cnGlyphRanges[n++] = 0x20;
+	g_cnGlyphRanges[n++] = 0xFF;
+	for (size_t i = 0; i < cps.size() && n + 2 < sizeof(g_cnGlyphRanges) / sizeof(g_cnGlyphRanges[0]); i++)
+	{
+		g_cnGlyphRanges[n++] = (ImWchar)cps[i];
+		g_cnGlyphRanges[n++] = (ImWchar)cps[i];
+	}
+	g_cnGlyphRanges[n++] = 0;
+	return g_cnGlyphRanges;
+}
+
 void onCreateDevice(LPDIRECT3DDEVICE9 pD3DDevice)
 {
 	ImGui_ImplDX9_Init(pD3DDevice);
 	ImGui::GetIO().IniFilename = nullptr;
 	ImGui::GetStyle().WindowTitleAlign = ImGuiAlign_Center;
 	ImGui::GetStyle().WindowFillAlphaDefault = 0.95f;
-	ImGui::GetIO().Fonts->AddFontDefault();
+	ImGui::GetIO().Fonts->TexDesiredWidth = 1024;
+	const ImWchar* cnRanges = BuildChineseGlyphRanges();
+	{
+		// 默认字体改用系统中文字体（微软雅黑等），保证菜单中文正常显示
+		CHAR cnpath[MAX_PATH];
+		GetWindowsDirectoryA(cnpath, MAX_PATH);
+		strcat_s(cnpath, "\\Fonts\\");
+		const char* cnFontNames[] = { "msyh.ttc", "msyhbd.ttc", "simhei.ttf", "simsun.ttc" };
+		const char* cnFont = nullptr;
+		for (int ci = 0; ci < 4 && !cnFont; ci++)
+		{
+			char probe[MAX_PATH];
+			strcpy_s(probe, cnpath);
+			strcat_s(probe, cnFontNames[ci]);
+			if (GetFileAttributesA(probe) != INVALID_FILE_ATTRIBUTES)
+				cnFont = cnFontNames[ci];
+		}
+		if (cnFont)
+		{
+			strcat_s(cnpath, cnFont);
+			ImGui::GetIO().Fonts->AddFontFromFileTTF(cnpath, 13.0f, nullptr, cnRanges);
+		}
+		else
+			ImGui::GetIO().Fonts->AddFontDefault();
+	}
 	for (size_t i = 0; i < fonts.size(); i++)
 	{
 		CHAR syspath[MAX_PATH];

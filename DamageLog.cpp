@@ -70,7 +70,7 @@ void renderDamageLog(bool getsInput)
 	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(5.0f, 5.0f));
 	ImGui::SetNextWindowPos(damageLogPosition, ImGuiSetCond_Once);
 	ImGui::SetNextWindowSize(damageLogSize, ImGuiSetCond_Once);
-	if (ImGui::Begin("DamageLog", nullptr, getsInput ? damageLogFlags : damageLogFlags | ImGuiWindowFlags_NoResize))
+	if (ImGui::Begin("伤害记录", nullptr, getsInput ? damageLogFlags : damageLogFlags | ImGuiWindowFlags_NoResize))
 	{
 		ImGui::PushStyleColor(ImGuiCol_Text, damageLogForeground);
 		ImGuiListClipper clipper(damageLogBuffer.size(), ImGui::GetTextLineHeightWithSpacing());
@@ -112,27 +112,27 @@ void DamageLogSwitch()
 
 void renderDamageLogUI()
 {
-	if (ImGui::CollapsingHeader("Damage Log"))
+	if (ImGui::CollapsingHeader("伤害记录面板"))
 	{
-		if (ImGui::Checkbox("Enabled", &damageLog))
+		if (ImGui::Checkbox("启用", &damageLog))
 			DamageLogSwitch();
 
-		std::pair<UINT32, const char*> targetType[]{ { 0, "Dmg only" },{ 1, "Group id" },{ 2, "Unique id" } };
+		std::pair<UINT32, const char*> targetType[]{ { 0, "仅伤害数值" },{ 1, "组ID" },{ 2, "唯一ID" } };
 		if (ImGui::RadioButtons<UINT32>(&damageLogTargetType, targetType))
 			config.setUInt("inGameUI", "damageLogTargetType", damageLogTargetType);
 
-		if (ImGui::ColorEdit4("Foreground", (float*)&damageLogForeground))
+		if (ImGui::ColorEdit4("前景色", (float*)&damageLogForeground))
 			config.setUInt("inGameUI", "damageLogForeground", ImGui::ColorConvertFloat4ToU32(damageLogForeground), true);
 
-		if (ImGui::ColorEdit4("Background", (float*)&damageLogBackground))
+		if (ImGui::ColorEdit4("背景色", (float*)&damageLogBackground))
 			config.setUInt("inGameUI", "damageLogBackground", ImGui::ColorConvertFloat4ToU32(damageLogBackground), true);
 
-		if (ImGui::Button("Save Position/Size"))
+		if (ImGui::Button("保存位置/大小"))
 		{
 			ImGuiWindow *window = nullptr;
 			ImGuiState *state = (ImGuiState*)ImGui::GetInternalState();
 			for (ImGuiWindow *w : state->Windows)
-				if (strcmp(w->Name, "DamageLog") == 0)
+				if (strcmp(w->Name, "伤害记录") == 0)
 					window = w;
 			if (window)
 			{

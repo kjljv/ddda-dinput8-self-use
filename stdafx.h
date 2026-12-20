@@ -13,7 +13,6 @@
 #include <numeric>
 
 using std::string;
-#pragma comment(lib, "d3dx9.lib")
 
 #include "iniConfig.h"
 #include "dinput8.h"

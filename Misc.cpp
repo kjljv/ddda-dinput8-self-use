@@ -213,21 +213,21 @@ float gatheringSpeed;
 bool charCustomization, extendVerticalCam, disableAutoCam;
 void renderMiscUI()
 {
-	if (ImGui::CollapsingHeader("Main"))
+	if (ImGui::CollapsingHeader("常规设置"))
 	{
 		static bool borderlessFullscreen = config.getBool("main", "borderlessFullscreen", false);
-		if (ImGui::Checkbox("Borderless fullscreen", &borderlessFullscreen))
+		if (ImGui::Checkbox("无边框全屏", &borderlessFullscreen))
 			config.setBool("main", "borderlessFullscreen", borderlessFullscreen);
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("requires game restart");
+			ImGui::SetTooltip("需要重启游戏生效");
 
-		if (ImGui::Checkbox("Char customization", &charCustomization))
+		if (ImGui::Checkbox("捏脸界面", &charCustomization))
 		{
 			config.setBool("main", "charCustomization", charCustomization);
 			Hooks::SwitchHook("CharCustomization", pCharCustomization, charCustomization);
 		}
 
-		if (ImGui::Checkbox("Camera - extend vertical", &extendVerticalCam))
+		if (ImGui::Checkbox("镜头 - 扩大垂直视角", &extendVerticalCam))
 		{
 			config.setBool("main", "extendVerticalCam", extendVerticalCam);
 			Hooks::SwitchHook("ExtendVerticalCam1", pExtendVerticalCam1, extendVerticalCam);
@@ -236,23 +236,23 @@ void renderMiscUI()
 			Hooks::SwitchHook("ExtendVerticalCamBow2", pExtendVerticalBow2, extendVerticalCam);
 		}
 
-		if (ImGui::Checkbox("Camera - disable autocorrection", &disableAutoCam))
+		if (ImGui::Checkbox("镜头 - 禁用自动回正", &disableAutoCam))
 		{
 			config.setBool("main", "disableAutoCam", disableAutoCam);
 			Hooks::SwitchHook("DisableAutoCamV", pAutoCamV, disableAutoCam);
 			Hooks::SwitchHook("DisableAutoCamH", pAutoCamH, disableAutoCam);
 		}
 
-		std::pair<int, const char*> weather[]{ { 0, "Clear sky" }, { 1, "Cloudy" }, { 2, "Foggy" }, { 3, "Vulcanic" } };
+		std::pair<int, const char*> weather[]{ { 0, "晴朗" }, { 1, "多云" }, { 2, "雾天" }, { 3, "火山灰" } };
 		ImGui::RadioButtons(GetBasePtr(0xB8780), weather);
-		ImGui::Checkbox("Weather - post game", GetBasePtr<bool>(0xB33A8));
+		ImGui::Checkbox("通关后天气", GetBasePtr<bool>(0xB33A8));
 
 		ImGui::PushItemWidth(150.0f);
-		if (ImGui::InputFloatEx("Gathering/Mining speed", &gatheringSpeed, 0.1f, 1.0f, 100.0f, 1))
+		if (ImGui::InputFloatEx("采集/挖掘速度", &gatheringSpeed, 0.1f, 1.0f, 100.0f, 1))
 			config.setFloat("main", "gatheringSpeed", gatheringSpeed);
 
 		bool prevState = fallHeight < 0;
-		if (ImGui::InputFloatEx("Fall height", &fallHeight, 10.0f, -FLT_MAX, 0.0f))
+		if (ImGui::InputFloatEx("坠落受伤高度", &fallHeight, 10.0f, -FLT_MAX, 0.0f))
 		{
 			config.setFloat("main", "fallHeight", fallHeight);
 			if (prevState != fallHeight < 0)
@@ -260,7 +260,7 @@ void renderMiscUI()
 		}
 
 		prevState = movementSpeed >= 0;
-		if (ImGui::InputFloatEx("Movement speed", &movementSpeed, 0.1f, -1.0f))
+		if (ImGui::InputFloatEx("移动速度", &movementSpeed, 0.1f, -1.0f))
 		{
 			config.setFloat("main", "movementSpeed", movementSpeed);
 			if (prevState != movementSpeed >= 0)
@@ -268,22 +268,22 @@ void renderMiscUI()
 		}
 		ImGui::PopItemWidth();
 		ImGui::SameLine();
-		ImGui::Checkbox("Log", &movementSpeedDebug);
+		ImGui::Checkbox("日志", &movementSpeedDebug);
 
-		if (ImGui::TreeNode("Jump mod"))
+		if (ImGui::TreeNode("跳跃修改"))
 		{
-			if (ImGui::Checkbox("Enabled", &jumpMod))
+			if (ImGui::Checkbox("启用", &jumpMod))
 			{
 				config.setBool("main", "jumpMod", jumpMod);
 				Hooks::SwitchHook("JumpMod", pJumpMod1, jumpMod);
 				Hooks::SwitchHook("JumpMod", pJumpMod2, jumpMod);
 			}
 
-			ImGui::TextUnformatted("Walking Jump");
-			ImGui::TextUnformatted("Running Jump", 190.0f);
+			ImGui::TextUnformatted("步行跳跃");
+			ImGui::TextUnformatted("跑步跳跃", 190.0f);
 			ImGui::PushItemWidth(150.0f);
 			int i = 1;
-			for (auto str : { "Height", "Length", "Gravity", "Damping", "MoveSpeed" })
+			for (auto str : { "高度", "距离", "重力", "阻尼", "移速" })
 			{
 				if (ImGui::InputFloatEx(string("##1").append(str).c_str(), jumpMods + i, 0.1f))
 					config.setFloats("main", "jumpMods", std::vector<float>(jumpMods + 1, jumpMods + 6));

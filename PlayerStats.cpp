@@ -78,19 +78,19 @@ void renderStatsRespec(const char *label, int offset, bool *respecShow)
 
 	int baseOffset = 0xA7000 + offset;
 	int statsOffset = baseOffset + 0x96C;
-	if (ImGui::Begin(string("Respec - ").append(label).c_str(), respecShow, ImVec2(400, 625)))
+	if (ImGui::Begin(string("转生 - ").append(label).c_str(), respecShow, ImVec2(400, 625)))
 	{
 		ImGui::Columns(3);
 		ImGui::PushItemWidth(50.0f);
-		ImGui::LabelText("HP", "%hu", lvlResult.mHPMax);
-		ImGui::LabelText("Stamina", "%hu", lvlResult.mStaminaMax + static_cast<UINT16>(*GetBasePtr<float>(statsOffset + 4 * 4)));
-		ImGui::LabelText("Level", "%hu", lvlResult.mLevel);
+		ImGui::LabelText("生命", "%hu", lvlResult.mHPMax);
+		ImGui::LabelText("体力", "%hu", lvlResult.mStaminaMax + static_cast<UINT16>(*GetBasePtr<float>(statsOffset + 4 * 4)));
+		ImGui::LabelText("等级", "%hu", lvlResult.mLevel);
 		ImGui::PopItemWidth();
 		ImGui::NextColumn();
 		ImGui::PushItemWidth(50.0f);
-		ImGui::LabelText("Strength", "%hu", lvlResult.mAttack);
-		ImGui::LabelText("Defenses", "%hu", lvlResult.mDefend);
-		if (ImGui::Button("Reset"))
+		ImGui::LabelText("力量", "%hu", lvlResult.mAttack);
+		ImGui::LabelText("防御", "%hu", lvlResult.mDefend);
+		if (ImGui::Button("重置"))
 		{
 			changed = true;
 			respecStart = 1;
@@ -100,9 +100,9 @@ void renderStatsRespec(const char *label, int offset, bool *respecShow)
 		ImGui::PopItemWidth();
 		ImGui::NextColumn();
 		ImGui::PushItemWidth(50.0f);
-		ImGui::LabelText("Magick", "%hu", lvlResult.mMgcAttack);
-		ImGui::LabelText("MDefenses", "%hu", lvlResult.mMgcDefend);
-		if (ImGui::Button("Confirm"))
+		ImGui::LabelText("魔力", "%hu", lvlResult.mMgcAttack);
+		ImGui::LabelText("魔防", "%hu", lvlResult.mMgcDefend);
+		if (ImGui::Button("确认"))
 		{
 			*GetBasePtr<UINT16>(baseOffset + 0xDD0) = lvlResult.mLevel;
 			*GetBasePtr<UINT16>(baseOffset + 0x994) = 0; //XP
@@ -124,17 +124,17 @@ void renderStatsRespec(const char *label, int offset, bool *respecShow)
 		ImGui::Columns();
 		ImGui::Separator();
 
-		ImGui::TextUnformatted("Starting vocation:");
+		ImGui::TextUnformatted("初始职业:");
 		ImGui::Columns(3, nullptr, false);
-		changed |= ImGui::RadioButton("Fighter", &respecStart, 1);
+		changed |= ImGui::RadioButton("战士", &respecStart, 1);
 		ImGui::NextColumn();
-		changed |= ImGui::RadioButton("Strider", &respecStart, 2);
+		changed |= ImGui::RadioButton("游侠", &respecStart, 2);
 		ImGui::NextColumn();
-		changed |= ImGui::RadioButton("Mage", &respecStart, 3);
+		changed |= ImGui::RadioButton("法师", &respecStart, 3);
 		ImGui::Columns();
 		ImGui::Separator();
 
-		ImGui::TextUnformatted("Levels 11 - 100:");
+		ImGui::TextUnformatted("11 - 100 级:");
 		ImGui::PushID("Levels11-100");
 		int respecAbove10Sum = std::accumulate(respecAbove10, respecAbove10 + 9, 0);
 		for (auto &vocation : Hooks::ListVocations)
@@ -147,7 +147,7 @@ void renderStatsRespec(const char *label, int offset, bool *respecShow)
 		ImGui::PopID();
 
 		ImGui::Separator();
-		ImGui::TextUnformatted("Levels 101 - 200:");
+		ImGui::TextUnformatted("101 - 200 级:");
 		ImGui::PushID("Levels101-200");
 		int respecAbove100Sum = std::accumulate(respecAbove100, respecAbove100 + 9, 0);
 		for (auto &vocation : Hooks::ListVocations)
@@ -171,7 +171,7 @@ void renderStatsVocation(const char *label, int offset)
 	ImGui::SameLine();
 	ImGui::InputScalar<int>("##next", GetBasePtr(offset + 0x28 * 2), 0, INT_MAX, -1, 60.0f);
 	ImGui::SameLine();
-	ImGui::Text("(rank/xp/next) %s", label);
+	ImGui::Text("(阶级/经验/下一级) %s", label);
 	ImGui::PopID();
 }
 
@@ -183,69 +183,69 @@ void renderStatsParty(const char *label, int offset, bool *respecShow)
 
 	int baseOffset = 0xA7000 + offset;
 	int statsOffset = baseOffset + 0x96C;
-	if (ImGui::TreeNode("Attributes"))
+	if (ImGui::TreeNode("属性"))
 	{
 		ImGui::Columns(3, nullptr, false);
-		ImGui::InputScalar<int>("Level", GetBasePtr(baseOffset + 0xDD0), 0, 200, -1);
+		ImGui::InputScalar<int>("等级", GetBasePtr(baseOffset + 0xDD0), 0, 200, -1);
 		ImGui::InputScalar<int>("DP", GetBasePtr(baseOffset + 0xA14), 0, INT_MAX, -1);
 		ImGui::NextColumn();
-		ImGui::InputScalar<int>("XP", GetBasePtr(baseOffset + 0x994), 0, INT_MAX, -1);
-		ImGui::InputScalar<int>("Next", GetBasePtr(baseOffset + 0x998), 0, INT_MAX, -1);
+		ImGui::InputScalar<int>("经验", GetBasePtr(baseOffset + 0x994), 0, INT_MAX, -1);
+		ImGui::InputScalar<int>("下一级", GetBasePtr(baseOffset + 0x998), 0, INT_MAX, -1);
 		ImGui::NextColumn();
-		if (ImGui::Button("Level Up"))
+		if (ImGui::Button("升级"))
 			*GetBasePtr<UINT32>(baseOffset + 0x994) = *GetBasePtr<UINT32>(baseOffset + 0x998);
-		if (ImGui::Button("Respec"))
+		if (ImGui::Button("转生"))
 			*respecShow = true;
 		ImGui::Columns();
 
 		ImGui::Separator();
-		ImGui::InputFloatN("HP (Current/Max/Max+)", GetBasePtr<float>(statsOffset + 4 * 0), 3, 70.0f);
-		ImGui::InputFloatN("Stamina (Current/Max/Max+)", GetBasePtr<float>(statsOffset + 4 * 3), 3, 70.0f);
+		ImGui::InputFloatN("生命 (当前/上限/上限+)", GetBasePtr<float>(statsOffset + 4 * 0), 3, 70.0f);
+		ImGui::InputFloatN("体力 (当前/上限/上限+)", GetBasePtr<float>(statsOffset + 4 * 3), 3, 70.0f);
 
 		ImGui::Separator();
 		ImGui::Columns(2, nullptr, false);
-		ImGui::InputFloatN("Strength", GetBasePtr<float>(statsOffset + 4 * 6), 1, 70.0f);
-		ImGui::InputFloatN("Defenses", GetBasePtr<float>(statsOffset + 4 * 7), 1, 70.0f);
+		ImGui::InputFloatN("力量", GetBasePtr<float>(statsOffset + 4 * 6), 1, 70.0f);
+		ImGui::InputFloatN("防御", GetBasePtr<float>(statsOffset + 4 * 7), 1, 70.0f);
 		ImGui::NextColumn();
-		ImGui::InputFloatN("Magick", GetBasePtr<float>(statsOffset + 4 * 8), 1, 70.0f);
-		ImGui::InputFloatN("Magick Defenses", GetBasePtr<float>(statsOffset + 4 * 9), 1, 70.0f);
+		ImGui::InputFloatN("魔力", GetBasePtr<float>(statsOffset + 4 * 8), 1, 70.0f);
+		ImGui::InputFloatN("魔防", GetBasePtr<float>(statsOffset + 4 * 9), 1, 70.0f);
 		ImGui::Columns();
 		ImGui::TreePop();
 	}
 
-	if (ImGui::TreeNode("Vocations"))
+	if (ImGui::TreeNode("职业"))
 	{
-		ImGui::ComboEnum<UINT32>("Current", GetBasePtr(baseOffset + 0x6E0), Hooks::ListVocations);
+		ImGui::ComboEnum<UINT32>("当前", GetBasePtr(baseOffset + 0x6E0), Hooks::ListVocations);
 
 		int vocationOffset = statsOffset + 13 * 4;
-		renderStatsVocation("Fighter", vocationOffset + 4 * 0);
-		renderStatsVocation("Strider", vocationOffset + 4 * 1);
-		renderStatsVocation("Mage", vocationOffset + 4 * 2);
+		renderStatsVocation("战士", vocationOffset + 4 * 0);
+		renderStatsVocation("游侠", vocationOffset + 4 * 1);
+		renderStatsVocation("法师", vocationOffset + 4 * 2);
 		if (!offset)// player
 		{
-			renderStatsVocation("Mystic Knight", vocationOffset + 4 * 3);
-			renderStatsVocation("Assassin", vocationOffset + 4 * 4);
-			renderStatsVocation("Magick Archer", vocationOffset + 4 * 5);
+			renderStatsVocation("魔骑士", vocationOffset + 4 * 3);
+			renderStatsVocation("刺客", vocationOffset + 4 * 4);
+			renderStatsVocation("魔弓手", vocationOffset + 4 * 5);
 		}
-		renderStatsVocation("Warrior", vocationOffset + 4 * 6);
-		renderStatsVocation("Ranger", vocationOffset + 4 * 7);
-		renderStatsVocation("Sorcerer", vocationOffset + 4 * 8);
+		renderStatsVocation("武士", vocationOffset + 4 * 6);
+		renderStatsVocation("猎人", vocationOffset + 4 * 7);
+		renderStatsVocation("巫师", vocationOffset + 4 * 8);
 		ImGui::TreePop();
 	}
 
-	if (offset && ImGui::TreeNode("Inclinations"))//main pawn
+	if (offset && ImGui::TreeNode("性格倾向"))//main pawn
 	{
 		int inclinationsOffset = statsOffset + 0x1224;
-		ImGui::InputFloat("Scather", GetBasePtr<float>(inclinationsOffset += 0));
-		ImGui::InputFloat("Medicant", GetBasePtr<float>(inclinationsOffset += 4 * 3));
-		ImGui::InputFloat("Mitigator", GetBasePtr<float>(inclinationsOffset += 4 * 3));
-		ImGui::InputFloat("Challenger", GetBasePtr<float>(inclinationsOffset += 4 * 3));
-		ImGui::InputFloat("Utilitarian", GetBasePtr<float>(inclinationsOffset += 4 * 3));
-		ImGui::InputFloat("Guardian", GetBasePtr<float>(inclinationsOffset += 4 * 3));
-		ImGui::InputFloat("Nexus", GetBasePtr<float>(inclinationsOffset += 4 * 3));
-		ImGui::InputFloat("Pioneer", GetBasePtr<float>(inclinationsOffset += 4 * 3));
-		ImGui::InputFloat("Acquisitor", GetBasePtr<float>(inclinationsOffset += 4 * 3));
-		ImGui::InputFloat("Skill use", GetBasePtr<float>(inclinationsOffset += 4 * 5));
+		ImGui::InputFloat("主攻", GetBasePtr<float>(inclinationsOffset += 0));
+		ImGui::InputFloat("治疗", GetBasePtr<float>(inclinationsOffset += 4 * 3));
+		ImGui::InputFloat("救援", GetBasePtr<float>(inclinationsOffset += 4 * 3));
+		ImGui::InputFloat("挑战", GetBasePtr<float>(inclinationsOffset += 4 * 3));
+		ImGui::InputFloat("利用", GetBasePtr<float>(inclinationsOffset += 4 * 3));
+		ImGui::InputFloat("守护", GetBasePtr<float>(inclinationsOffset += 4 * 3));
+		ImGui::InputFloat("羁绊", GetBasePtr<float>(inclinationsOffset += 4 * 3));
+		ImGui::InputFloat("先锋", GetBasePtr<float>(inclinationsOffset += 4 * 3));
+		ImGui::InputFloat("搜集", GetBasePtr<float>(inclinationsOffset += 4 * 3));
+		ImGui::InputFloat("技能使用", GetBasePtr<float>(inclinationsOffset += 4 * 5));
 		ImGui::TreePop();
 	}
 	ImGui::TreePop();
@@ -269,24 +269,24 @@ bool renderStatsSkills(const char *label, int offset, std::pair<bool, int> *stat
 	bool changed = false;
 	bool treeOpened = ImGui::TreeNode(label);
 	ImGui::SameLine(150.0f);
-	if (ImGui::SmallButton(string("Learned Skills##").append(label).c_str()))
+	if (ImGui::SmallButton(string("已学技能##").append(label).c_str()))
 		state->first = true;
 	if (treeOpened)
 	{
 		int skillsOffset = 0xA7808 + offset;
-		changed |= renderStatsSkill(skillsOffset + 24 * 12, 6, "Augments", Hooks::ListSkillsAugments);
-		changed |= renderStatsSkill(skillsOffset + 24 * 0, 3, "Sword", Hooks::ListSkillsSword);
-		changed |= renderStatsSkill(skillsOffset + 24 * 1, 3, "Mace", Hooks::ListSkillsSword);
-		changed |= renderStatsSkill(skillsOffset + 24 * 2, 3, "Longsword", Hooks::ListSkillsLongsword);
-		changed |= renderStatsSkill(skillsOffset + 24 * 6, 3, "Warhammer", Hooks::ListSkillsLongsword);
-		changed |= renderStatsSkill(skillsOffset + 24 * 3, 3, "Dagger", Hooks::ListSkillsDagger);
-		changed |= renderStatsSkill(skillsOffset + 24 * 4, 6, "Staff", Hooks::ListSkillsStaves);
-		changed |= renderStatsSkill(skillsOffset + 24 * 5, 6, "Archistaff", Hooks::ListSkillsStaves);
-		changed |= renderStatsSkill(skillsOffset + 24 * 7, 3, "Shield", Hooks::ListSkillsShield);
-		changed |= renderStatsSkill(skillsOffset + 24 * 8, 3, "Magick Shield", Hooks::ListSkillsMagickShield);
-		changed |= renderStatsSkill(skillsOffset + 24 * 9, 3, "Bow", Hooks::ListSkillsBow);
-		changed |= renderStatsSkill(skillsOffset + 24 * 10, 3, "Longbow", Hooks::ListSkillsLongbow);
-		changed |= renderStatsSkill(skillsOffset + 24 * 11, 3, "Magick Bow", Hooks::ListSkillsMagickBow);
+		changed |= renderStatsSkill(skillsOffset + 24 * 12, 6, "强化", Hooks::ListSkillsAugments);
+		changed |= renderStatsSkill(skillsOffset + 24 * 0, 3, "单手剑", Hooks::ListSkillsSword);
+		changed |= renderStatsSkill(skillsOffset + 24 * 1, 3, "钉头锤", Hooks::ListSkillsSword);
+		changed |= renderStatsSkill(skillsOffset + 24 * 2, 3, "双手剑", Hooks::ListSkillsLongsword);
+		changed |= renderStatsSkill(skillsOffset + 24 * 6, 3, "战锤", Hooks::ListSkillsLongsword);
+		changed |= renderStatsSkill(skillsOffset + 24 * 3, 3, "匕首", Hooks::ListSkillsDagger);
+		changed |= renderStatsSkill(skillsOffset + 24 * 4, 6, "法杖", Hooks::ListSkillsStaves);
+		changed |= renderStatsSkill(skillsOffset + 24 * 5, 6, "魔导杖", Hooks::ListSkillsStaves);
+		changed |= renderStatsSkill(skillsOffset + 24 * 7, 3, "盾牌", Hooks::ListSkillsShield);
+		changed |= renderStatsSkill(skillsOffset + 24 * 8, 3, "魔盾", Hooks::ListSkillsMagickShield);
+		changed |= renderStatsSkill(skillsOffset + 24 * 9, 3, "短弓", Hooks::ListSkillsBow);
+		changed |= renderStatsSkill(skillsOffset + 24 * 10, 3, "长弓", Hooks::ListSkillsLongbow);
+		changed |= renderStatsSkill(skillsOffset + 24 * 11, 3, "魔弓", Hooks::ListSkillsMagickBow);
 		ImGui::TreePop();
 	}
 	return changed;
@@ -294,23 +294,23 @@ bool renderStatsSkills(const char *label, int offset, std::pair<bool, int> *stat
 
 std::vector<std::pair<LPCSTR, const std::vector<std::pair<int, LPCSTR>>*>> SkillTypeList =
 {
-	{ "Sword", &Hooks::ListSkillsSword },
-	{ "Longsword", &Hooks::ListSkillsLongsword },
-	{ "Dagger", &Hooks::ListSkillsDagger },
-	{ "Staff", &Hooks::ListSkillsStaves },
-	{ "Shield", &Hooks::ListSkillsShield },
-	{ "MShield", &Hooks::ListSkillsMagickShield },
-	{ "Bow", &Hooks::ListSkillsBow },
-	{ "MBow", &Hooks::ListSkillsMagickBow },
-	{ "Longbow", &Hooks::ListSkillsLongbow },
-	{ "Core", &Hooks::ListSkillsCore },
-	{ "Augments", &Hooks::ListSkillsAugments }
+	{ "单手剑", &Hooks::ListSkillsSword },
+	{ "双手剑", &Hooks::ListSkillsLongsword },
+	{ "匕首", &Hooks::ListSkillsDagger },
+	{ "法杖", &Hooks::ListSkillsStaves },
+	{ "盾牌", &Hooks::ListSkillsShield },
+	{ "魔盾##MShield", &Hooks::ListSkillsMagickShield },
+	{ "短弓", &Hooks::ListSkillsBow },
+	{ "魔弓##MBow", &Hooks::ListSkillsMagickBow },
+	{ "长弓", &Hooks::ListSkillsLongbow },
+	{ "基础", &Hooks::ListSkillsCore },
+	{ "强化", &Hooks::ListSkillsAugments }
 };
 void renderStatsLearnedSkills(const char *label, int offset, std::pair<bool, int> *state)
 {
 	if (state->first)
 	{
-		ImGui::Begin(string("Learned skills - ").append(label).c_str(), &(state->first), ImVec2(500, 400));
+		ImGui::Begin(string("已学技能 - ").append(label).c_str(), &(state->first), ImVec2(500, 400));
 		ImGui::Columns(5, nullptr, false);
 		for (size_t i = 0; i < SkillTypeList.size(); i++)
 		{
@@ -357,46 +357,46 @@ LPBYTE pEquipChanged;
 void renderStatsUI()
 {
 	static bool respecPlayer = false, respectPawn1 = false, respectPawn2 = false, respectPawn3 = false;
-	renderStatsRespec("Player", 0, &respecPlayer);
-	renderStatsRespec("Main Pawn", 0x7F0, &respectPawn1);
-	renderStatsRespec("Pawn 1", 0x7F0 + 0x1660, &respectPawn2);
-	renderStatsRespec("Pawn 2", 0x7F0 + 0x1660 + 0x1660, &respectPawn3);
+	renderStatsRespec("主角", 0, &respecPlayer);
+	renderStatsRespec("主随从", 0x7F0, &respectPawn1);
+	renderStatsRespec("随从1", 0x7F0 + 0x1660, &respectPawn2);
+	renderStatsRespec("随从2", 0x7F0 + 0x1660 + 0x1660, &respectPawn3);
 
-	if (ImGui::CollapsingHeader("Stats"))
+	if (ImGui::CollapsingHeader("状态"))
 	{
-		ImGui::PushID("Stats");
+		ImGui::PushID("状态");
 		ImGui::Columns(2, nullptr, false);
-		ImGui::InputScalar<int>("Gold", GetBasePtr(0xA7A18), 0, INT_MAX, 1000);
+		ImGui::InputScalar<int>("金币", GetBasePtr(0xA7A18), 0, INT_MAX, 1000);
 		ImGui::NextColumn();
 		ImGui::InputScalar<int>("RC", GetBasePtr(0xA7A1C), 0, INT_MAX, 100);
 		ImGui::Columns();
 
-		renderStatsParty("Player", 0, &respecPlayer);
-		renderStatsParty("Main Pawn", 0x7F0, &respectPawn1);
-		renderStatsParty("Pawn 1", 0x7F0 + 0x1660, &respectPawn2);
-		renderStatsParty("Pawn 2", 0x7F0 + 0x1660 + 0x1660, &respectPawn3);
+		renderStatsParty("主角", 0, &respecPlayer);
+		renderStatsParty("主随从", 0x7F0, &respectPawn1);
+		renderStatsParty("随从1", 0x7F0 + 0x1660, &respectPawn2);
+		renderStatsParty("随从2", 0x7F0 + 0x1660 + 0x1660, &respectPawn3);
 		ImGui::PopID();
 	}
 
 	static std::pair<bool, int> learnedSkills[4] = {};
-	if (ImGui::CollapsingHeader("Skills"))
+	if (ImGui::CollapsingHeader("技能"))
 	{
-		ImGui::PushID("Skills");
-		if (renderStatsSkills("Player", 0, learnedSkills) && pEquipChanged)
+		ImGui::PushID("技能");
+		if (renderStatsSkills("主角", 0, learnedSkills) && pEquipChanged)
 			pEquipChanged[0] = 1;
-		if (renderStatsSkills("Main Pawn", 0x7F0, learnedSkills + 1) && pEquipChanged)
+		if (renderStatsSkills("主随从", 0x7F0, learnedSkills + 1) && pEquipChanged)
 			pEquipChanged[1] = 1;
-		if (renderStatsSkills("Pawn 1", 0x7F0 + 0x1660, learnedSkills + 2) && pEquipChanged)
+		if (renderStatsSkills("随从1", 0x7F0 + 0x1660, learnedSkills + 2) && pEquipChanged)
 			pEquipChanged[2] = 1;
-		if (renderStatsSkills("Pawn 2", 0x7F0 + 0x1660 + 0x1660, learnedSkills + 3) && pEquipChanged)
+		if (renderStatsSkills("随从2", 0x7F0 + 0x1660 + 0x1660, learnedSkills + 3) && pEquipChanged)
 			pEquipChanged[3] = 1;
 		ImGui::PopID();
 	}
 	ImGui::PushID("Learned skills");
-	renderStatsLearnedSkills("Player", 0, learnedSkills);
-	renderStatsLearnedSkills("Main Pawn", 0x7F0, learnedSkills + 1);
-	renderStatsLearnedSkills("Pawn 1", 0x7F0 + 0x1660, learnedSkills + 2);
-	renderStatsLearnedSkills("Pawn 2", 0x7F0 + 0x1660 + 0x1660, learnedSkills + 3);
+	renderStatsLearnedSkills("主角", 0, learnedSkills);
+	renderStatsLearnedSkills("主随从", 0x7F0, learnedSkills + 1);
+	renderStatsLearnedSkills("随从1", 0x7F0 + 0x1660, learnedSkills + 2);
+	renderStatsLearnedSkills("随从2", 0x7F0 + 0x1660 + 0x1660, learnedSkills + 3);
 	ImGui::PopID();
 }
 

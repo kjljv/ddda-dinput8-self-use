@@ -33,10 +33,10 @@ void renderPortcrystalsPos(const char *label, float *pPosition)
 
 void renderPortcrystalsUI()
 {
-	if (ImGui::CollapsingHeader("Portcrystals"))
+	if (ImGui::CollapsingHeader("传送水晶"))
 	{
-		renderPortcrystalsPos("Cursor", pMapCursor);
-		renderPortcrystalsPos("Closest", pMapClosest);
+		renderPortcrystalsPos("光标位置", pMapCursor);
+		renderPortcrystalsPos("最近水晶", pMapClosest);
 		ImGui::Separator();
 
 		for (int i = 0; i < 10; i++)
@@ -45,14 +45,14 @@ void renderPortcrystalsUI()
 			float *pPosition = GetBasePtr<float>(0xBE3A0 + 16 * i);
 			renderPortcrystalsPos("##p", pPosition);
 			ImGui::SameLine();
-			if (ImGui::Button("Cursor"))
+			if (ImGui::Button("光标位置"))
 			{
 				pPosition[0] = pMapCursor[0];
 				pPosition[1] = pMapCursor[1];
 				pPosition[2] = pMapCursor[2];
 			}
 			ImGui::SameLine();
-			if (ImGui::Button("Closest"))
+			if (ImGui::Button("最近水晶"))
 			{
 				pPosition[0] = pMapClosest[0];
 				pPosition[1] = pMapClosest[1];

@@ -383,29 +383,29 @@ void renderCheatsAugment(const char *label, float position, int partyId, int ski
 }
 
 bool shareWeaponSkills, ignoreEquipVocation, ignoreSkillVocation;
-std::vector<std::pair<int, LPCSTR>> runTypeMapEV = { { -1, "Disabled" },{ 0, "Town Animation" },{ 1, "Town Animation + Stamina" },{ 2, "Stamina" } };
+std::vector<std::pair<int, LPCSTR>> runTypeMapEV = { { -1, "禁用" },{ 0, "城镇动画" },{ 1, "城镇动画+消耗体力" },{ 2, "体力" } };
 void renderCheatsUI()
 {
 	static bool setSkillsOpened = false, setAugmentsOpened = false, setAugmentModsOpened = false, setBuffModsOpened = false;
 	if (setSkillsOpened)
 	{
-		ImGui::PushID("Set 3rd level skills");
-		ImGui::Begin("Set 3rd level skills", &setSkillsOpened, ImVec2(525, 400));
+		ImGui::PushID("设置三级技能");
+		ImGui::Begin("设置三级技能", &setSkillsOpened, ImVec2(525, 400));
 		static bool selectAll1 = false, selectAll2 = false, selectAll3 = false, selectAll4 = false;
-		renderCheatsSkillLevel("Player", 200.0f + 75.0f * 0, &selectAll1, 0, true);
-		renderCheatsSkillLevel("Pawn", 200.0f + 75.0f * 1, &selectAll2, 1, true);
-		renderCheatsSkillLevel("Pawn1", 200.0f + 75.0f * 2, &selectAll3, 2, true);
-		renderCheatsSkillLevel("Pawn2", 200.0f + 75.0f * 3, &selectAll4, 3, true);
+		renderCheatsSkillLevel("主角", 200.0f + 75.0f * 0, &selectAll1, 0, true);
+		renderCheatsSkillLevel("主随从", 200.0f + 75.0f * 1, &selectAll2, 1, true);
+		renderCheatsSkillLevel("随从1", 200.0f + 75.0f * 2, &selectAll3, 2, true);
+		renderCheatsSkillLevel("随从2", 200.0f + 75.0f * 3, &selectAll4, 3, true);
 
 		for (size_t i = 0; i < Hooks::ListItemEnchant.size() - 1; i++)
 		{
 			ImGui::PushID(i);
 			ImGui::Text(Hooks::ListItemEnchant[i].second);
 			int skillId = Hooks::ListItemEnchant[i].first;
-			renderCheatsSkillLevel("Player", 200.0f + 75.0f * 0, thirdSkillLevels[skillId] + 0, 0);
-			renderCheatsSkillLevel("Pawn", 200.0f + 75.0f * 1, thirdSkillLevels[skillId] + 1, 1);
-			renderCheatsSkillLevel("Pawn1", 200.0f + 75.0f * 2, thirdSkillLevels[skillId] + 2, 2);
-			renderCheatsSkillLevel("Pawn2", 200.0f + 75.0f * 3, thirdSkillLevels[skillId] + 3, 3);
+			renderCheatsSkillLevel("主角", 200.0f + 75.0f * 0, thirdSkillLevels[skillId] + 0, 0);
+			renderCheatsSkillLevel("主随从", 200.0f + 75.0f * 1, thirdSkillLevels[skillId] + 1, 1);
+			renderCheatsSkillLevel("随从1", 200.0f + 75.0f * 2, thirdSkillLevels[skillId] + 2, 2);
+			renderCheatsSkillLevel("随从2", 200.0f + 75.0f * 3, thirdSkillLevels[skillId] + 3, 3);
 			ImGui::PopID();
 		}
 		ImGui::End();
@@ -414,12 +414,12 @@ void renderCheatsUI()
 
 	if (setAugmentsOpened)
 	{
-		ImGui::PushID("Active augments");
-		ImGui::Begin("Active augments", &setAugmentsOpened, ImVec2(375, 400));
-		ImGui::TextUnformatted("Player", 150.0f + 50.0f * 0);
-		ImGui::TextUnformatted("Pawn", 150.0f + 50.0f * 1);
-		ImGui::TextUnformatted("Pawn1", 150.0f + 50.0f * 2);
-		ImGui::TextUnformatted("Pawn2", 150.0f + 50.0f * 3);
+		ImGui::PushID("已激活强化");
+		ImGui::Begin("已激活强化", &setAugmentsOpened, ImVec2(375, 400));
+		ImGui::TextUnformatted("主角", 150.0f + 50.0f * 0);
+		ImGui::TextUnformatted("主随从", 150.0f + 50.0f * 1);
+		ImGui::TextUnformatted("随从1", 150.0f + 50.0f * 2);
+		ImGui::TextUnformatted("随从2", 150.0f + 50.0f * 3);
 
 		for (size_t i = 1; i < Hooks::ListSkillsAugments.size(); i++)
 		{
@@ -428,10 +428,10 @@ void renderCheatsUI()
 				ImGui::Separator();
 			ImGui::PushID(i);
 			ImGui::TextUnformatted(Hooks::ListSkillsAugments[i].second);
-			renderCheatsAugment("Player", 150.0f + 50.0f * 0, 0, skillId);
-			renderCheatsAugment("Pawn", 150.0f + 50.0f * 1, 1, skillId);
-			renderCheatsAugment("Pawn1", 150.0f + 50.0f * 2, 2, skillId);
-			renderCheatsAugment("Pawn2", 150.0f + 50.0f * 3, 3, skillId);
+			renderCheatsAugment("主角", 150.0f + 50.0f * 0, 0, skillId);
+			renderCheatsAugment("主随从", 150.0f + 50.0f * 1, 1, skillId);
+			renderCheatsAugment("随从1", 150.0f + 50.0f * 2, 2, skillId);
+			renderCheatsAugment("随从2", 150.0f + 50.0f * 3, 3, skillId);
 			ImGui::PopID();
 		}
 		ImGui::End();
@@ -440,13 +440,13 @@ void renderCheatsUI()
 
 	if (setAugmentModsOpened)
 	{
-		ImGui::PushID("Augment mods");
-		ImGui::Begin("Augment mods", &setAugmentModsOpened, ImVec2(625, 400));
+		ImGui::PushID("强化修改");
+		ImGui::Begin("强化修改", &setAugmentModsOpened, ImVec2(625, 400));
 
 		static int addMod = 0;
 		ImGui::ComboEnum<int>("##add", &addMod, Hooks::ListSkillsAugments);
 		ImGui::SameLine();
-		if (ImGui::Button("Add") && addMod >= 0)
+		if (ImGui::Button("添加") && addMod >= 0)
 		{
 			augmentInfo *augmentOriginal = GetWorldPtr<augmentInfo>({ 0x8C8, 0x70, addMod * 4 });
 			if (augmentOriginal)
@@ -458,10 +458,10 @@ void renderCheatsUI()
 		}
 
 		ImGui::Separator();
-		ImGui::TextUnformatted("Activated", 150.0f + 105.0f * 0);
-		ImGui::TextUnformatted("Deactivated", 150.0f + 105.0f * 1);
-		ImGui::TextUnformatted("Unknown1", 150.0f + 105.0f * 2);
-		ImGui::TextUnformatted("Unknown2", 150.0f + 105.0f * 3);
+		ImGui::TextUnformatted("已激活", 150.0f + 105.0f * 0);
+		ImGui::TextUnformatted("未激活", 150.0f + 105.0f * 1);
+		ImGui::TextUnformatted("未知1", 150.0f + 105.0f * 2);
+		ImGui::TextUnformatted("未知2", 150.0f + 105.0f * 3);
 
 		for (size_t i = 1; i < Hooks::ListSkillsAugments.size(); i++)
 		{
@@ -484,7 +484,7 @@ void renderCheatsUI()
 			ImGui::PopItemWidth();
 
 			ImGui::SameLine(150.0f + 105.0f * 4);
-			if (ImGui::Button("Remove"))
+			if (ImGui::Button("移除"))
 			{
 				config.removeKey("augments", std::to_string(skillId).c_str());
 				augmentModsEnabled[skillId] = false;
@@ -500,13 +500,13 @@ void renderCheatsUI()
 
 	if (setBuffModsOpened)
 	{
-		ImGui::PushID("Buff mods");
-		ImGui::Begin("Buff mods", &setBuffModsOpened, ImVec2(600, 400));
+		ImGui::PushID("增益修改");
+		ImGui::Begin("增益修改", &setBuffModsOpened, ImVec2(600, 400));
 
 		static int addMod = 0;
 		ImGui::ComboEnum<int>("##add", &addMod, Hooks::ListStatus);
 		ImGui::SameLine();
-		if (ImGui::Button("Add"))
+		if (ImGui::Button("添加"))
 		{
 			buffInfo *buffOriginal = GetWorldPtr<buffInfo>({ 0x99C, 0x2710, 0x70, addMod * 4 });
 			if (buffOriginal)
@@ -520,9 +520,9 @@ void renderCheatsUI()
 		}
 
 		ImGui::Separator();
-		ImGui::TextUnformatted("Timer", 150.0f + 105.0f * 0);
-		ImGui::TextUnformatted("Param0", 150.0f + 105.0f * 1);
-		ImGui::TextUnformatted("Param1", 150.0f + 105.0f * 2);
+		ImGui::TextUnformatted("持续时间", 150.0f + 105.0f * 0);
+		ImGui::TextUnformatted("参数0", 150.0f + 105.0f * 1);
+		ImGui::TextUnformatted("参数1", 150.0f + 105.0f * 2);
 
 		for (size_t i = 0; i < Hooks::ListStatus.size(); i++)
 		{
@@ -543,7 +543,7 @@ void renderCheatsUI()
 			ImGui::PopItemWidth();
 
 			ImGui::SameLine(150.0f + 105.0f * 3);
-			if (ImGui::Button("Remove"))
+			if (ImGui::Button("移除"))
 			{
 				config.removeKey("buffs", std::to_string(buffId).c_str());
 				buffModsValues[buffId].Enabled = FALSE;
@@ -558,25 +558,25 @@ void renderCheatsUI()
 		ImGui::PopID();
 	}
 
-	if (ImGui::CollapsingHeader("Cheats"))
+	if (ImGui::CollapsingHeader("作弊功能"))
 	{
-		if (ImGui::Checkbox("Share weapon skills", &shareWeaponSkills))
+		if (ImGui::Checkbox("共享武器技能", &shareWeaponSkills))
 			config.setBool("cheats", "shareWeaponSkills", shareWeaponSkills);
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("requires game restart");
+			ImGui::SetTooltip("需要重启游戏生效");
 
-		if (ImGui::Checkbox("Ignore equip vocation", &ignoreEquipVocation))
+		if (ImGui::Checkbox("装备无视职业限制", &ignoreEquipVocation))
 			config.setBool("cheats", "ignoreEquipVocation", ignoreEquipVocation);
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("requires game restart");
+			ImGui::SetTooltip("需要重启游戏生效");
 
-		if (ImGui::Checkbox("Ignore skill vocation", &ignoreSkillVocation))
+		if (ImGui::Checkbox("技能无视职业限制", &ignoreSkillVocation))
 			config.setBool("cheats", "ignoreSkillVocation", ignoreSkillVocation);
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("requires game restart");
+			ImGui::SetTooltip("需要重启游戏生效");
 
 		bool prevState = runType >= 0;
-		if (ImGui::ComboEnum<int>("Outside run type", &runType, runTypeMapEV))
+		if (ImGui::ComboEnum<int>("城外移动方式", &runType, runTypeMapEV))
 		{
 			config.setInt("cheats", "runType", runType);
 			if (prevState != runType >= 0)
@@ -584,7 +584,7 @@ void renderCheatsUI()
 		}
 
 		prevState = mWeight >= 0;
-		if (ImGui::InputFloatEx("Weight multiplicator", &mWeight, 0.01f, -1.0f, 1.0f))
+		if (ImGui::InputFloatEx("负重倍率", &mWeight, 0.01f, -1.0f, 1.0f))
 		{
 			config.setFloat("cheats", "weightMultiplicator", mWeight);
 			if (prevState != mWeight >= 0)
@@ -592,7 +592,7 @@ void renderCheatsUI()
 		}
 
 		prevState = mTimeInterval >= 0;
-		if (ImGui::InputFloatEx("Time speed", &mTimeInterval, 0.1f, -1.0f, 60.0f))
+		if (ImGui::InputFloatEx("时间流速", &mTimeInterval, 0.1f, -1.0f, 60.0f))
 		{
 			config.setFloat("cheats", "timeInterval", mTimeInterval);
 			realTime = mTimeInterval == 0;
@@ -600,16 +600,16 @@ void renderCheatsUI()
 				Hooks::SwitchHook("Cheat (timeInterval)", pTimeInterval, mTimeInterval >= 0);
 		}
 
-		if (ImGui::Checkbox("3rd level skills", &skillLevel))
+		if (ImGui::Checkbox("三级技能", &skillLevel))
 		{
 			config.setBool("cheats", "thirdSkillLevel", skillLevel);
 			Hooks::SwitchHook("Cheat (thirdSkillLevel)", pSkillLevel, skillLevel);
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("Set##setSkillsOpened"))
+		if (ImGui::Button("设置##setSkillsOpened"))
 			setSkillsOpened = true;
 
-		if (ImGui::Checkbox("Augment mods", &augmentMods))
+		if (ImGui::Checkbox("强化修改", &augmentMods))
 		{
 			config.setBool("augments", "enabled", augmentMods);
 			Hooks::SwitchHook("Cheat (augmentMods)", pAugmentMods1, augmentMods);
@@ -617,39 +617,39 @@ void renderCheatsUI()
 			Hooks::SwitchHook("Cheat (augmentMods)", pAugmentMods3, augmentMods);
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("Active##setAugmentsOpened"))
+		if (ImGui::Button("激活##setAugmentsOpened"))
 			setAugmentsOpened = true;
 		ImGui::SameLine();
-		if (ImGui::Button("Mods##setAugmentModsOpened"))
+		if (ImGui::Button("修改##setAugmentModsOpened"))
 			setAugmentModsOpened = true;
 
-		if (ImGui::Checkbox("Buff mods", &buffMods))
+		if (ImGui::Checkbox("增益修改", &buffMods))
 		{
 			config.setBool("buffs", "enabled", buffMods);
 			Hooks::SwitchHook("Cheat (buffMods)", pBuffMods, buffMods);
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("Set##setBuffModsOpened"))
+		if (ImGui::Button("设置##setBuffModsOpened"))
 			setBuffModsOpened = true;
 		ImGui::SameLine();
-		ImGui::Checkbox("Log", &buffModsLog);
+		ImGui::Checkbox("日志", &buffModsLog);
 
 		ImGui::Separator();
-		if (ImGui::TreeNode("Affinity mod"))
+		if (ImGui::TreeNode("好感度修改"))
 		{
 			std::vector<std::pair<int, LPCSTR>> affinityModEV =
 			{
-				{ Disabled, "Disabled" },{ NoNegative, "No negative changes" },{ AllPositive, "All changes are positive" },
-				{ NoChange, "No changes at all" },{ InstantFriend, "Instant friend (850)" },{ InstantMax, "Instant max (900)" }
+				{ Disabled, "禁用" },{ NoNegative, "无不利变化" },{ AllPositive, "全部有利变化" },
+				{ NoChange, "完全不变" },{ InstantFriend, "立即好友(850)" },{ InstantMax, "立即最高(900)" }
 			};
 
-			if (ImGui::ComboEnum<int>("Mode", &iAffinityMod, affinityModEV))
+			if (ImGui::ComboEnum<int>("模式", &iAffinityMod, affinityModEV))
 				config.setInt("cheats", "affinityMod", iAffinityMod);
 
 			if (pAffinityLast)
 			{
-				ImGui::InputScalar<UINT16>("Last", pAffinityLast + 0x8B8, 0, 1000);
-				ImGui::InputScalar<UINT16>("Attitude", pAffinityLast + 0x8BA, 0, UINT16_MAX);
+				ImGui::InputScalar<UINT16>("好感值", pAffinityLast + 0x8B8, 0, 1000);
+				ImGui::InputScalar<UINT16>("态度", pAffinityLast + 0x8BA, 0, UINT16_MAX);
 			}
 			ImGui::TreePop();
 		}
