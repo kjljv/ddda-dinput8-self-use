@@ -2,6 +2,8 @@
 #include "imgui.h"
 #include "imgui_impl_dx9.h"
 #include <d3dx9.h>
+#include <vector>
+#include <tuple>
 
 // Data
 static INT64                    g_Time = 0;
