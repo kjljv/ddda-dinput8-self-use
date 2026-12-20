@@ -1,0 +1,27 @@
+name: Build ddda-dinput8 (CN)
+
+on:
+  push:
+    branches: [ master, main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build (Release Win32)
+        run: msbuild ddda-dinput8.sln /m /p:Configuration=Release /p:Platform=Win32 /p:PlatformToolset=v143
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dinput8-cn
+          path: |
+            **/Release/dinput8.dll
+          if-no-files-found: error
